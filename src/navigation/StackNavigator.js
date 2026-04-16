@@ -1,5 +1,5 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-
+import CheckoutScreen from "../screens/CheckoutScreen";
 import LoginScreen from "../screens/LoginScreen";
 import RegisterScreen from "../screens/RegisterScreen";
 import ProductScreen from "../screens/ProductScreen";
@@ -27,13 +27,21 @@ export default function StackNavigator() {
       <Stack.Screen
         name="Main"
         component={TabNavigator}
-        options={{ headerShown: false }}
+        options={{ headerShown: false,
+         title: "Voltar" 
+        }}
       />
 
       <Stack.Screen
         name="Product"
         component={ProductScreen}
         options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="Checkout"
+        component={CheckoutScreen}
+        options={{ title: "Finalizar Compra" }}
       />
 
     </Stack.Navigator>

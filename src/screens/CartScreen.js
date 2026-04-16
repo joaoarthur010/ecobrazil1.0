@@ -3,7 +3,7 @@ import { useContext } from "react";
 import { CartContext } from "../context/CartContext";
 import { Ionicons } from "@expo/vector-icons";
 
-export default function CartScreen() {
+export default function CartScreen({ navigation }) {
 
   const {
     cart,
@@ -96,6 +96,15 @@ export default function CartScreen() {
           </Text>
 
         </View>
+
+        <TouchableOpacity
+          style={styles.checkoutButton}
+          onPress={() => navigation.navigate("Checkout")}
+        >
+          <Text style={styles.checkoutText}>
+            Ir para Checkout
+          </Text>
+        </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.clearButton}
@@ -197,6 +206,20 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "bold",
     color: "#2E7D32"
+  },
+
+  checkoutButton: {
+    backgroundColor: "#2E7D32",
+    padding: 14,
+    borderRadius: 10,
+    alignItems: "center",
+    marginBottom: 10
+  },
+
+  checkoutText: {
+    color: "#fff",
+    fontWeight: "bold",
+    fontSize: 16
   },
 
   clearButton: {

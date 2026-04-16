@@ -1,25 +1,57 @@
-import { View, Text, StyleSheet, FlatList, Image, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, FlatList, Image, TouchableOpacity, Alert } from "react-native";
 import { useContext } from "react";
 import { FavoritesContext } from "../context/FavoritesContext";
+import { CartContext } from "../context/CartContext";
 import { Ionicons } from "@expo/vector-icons";
 
 export default function FavoritesScreen() {
 
   const { favorites, removeFromFavorites } = useContext(FavoritesContext);
+  const { cart, addToCart } = useContext(CartContext);
 
-  if (favorites.length === 0) {
-    return (
-      <View style={styles.emptyContainer}>
-        <Text style={styles.title}>Seus Favoritos</Text>
-        <Text style={styles.emptyText}>
-          Nenhum produto favoritado ainda.
-        </Text>
-      </View>
+  function handleAddAll() {
+
+    if (favorites.length === 0) {
+      Alert.alert("Favoritos", "Nenhum produto para adicionar");
+      return;
+    }
+
+    Alert.alert(
+      "Adicionar tudo?",
+      "Deseja adicionar todos os favoritos ao carrinho?",
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Sim",
+          onPress: () => {
+
+            let added = 0;
+
+            favorites.forEach(product => {
+
+              const exists = cart.some(item => item.id === product.id);
+
+              if (!exists) {
+                addToCart(product);
+                added++;
+              }
+
+            });
+
+            favorites.forEach(item => removeFromFavorites(item.id));
+
+            Alert.alert(
+              "Carrinho",
+              `${added} produto(s) adicionados ao carrinho!`
+            );
+
+          }
+        }
+      ]
     );
   }
 
   return (
-
     <View style={styles.container}>
 
       <Text style={styles.title}>Seus Favoritos</Text>
@@ -27,7 +59,9 @@ export default function FavoritesScreen() {
       <FlatList
         data={favorites}
         keyExtractor={(item) => item.id.toString()}
-        showsVerticalScrollIndicator={false}
+        ListEmptyComponent={
+          <Text style={styles.empty}>Nenhum produto favoritado ainda.</Text>
+        }
         renderItem={({ item }) => (
 
           <View style={styles.card}>
@@ -38,10 +72,7 @@ export default function FavoritesScreen() {
             />
 
             <View style={styles.info}>
-
-              <Text style={styles.name}>
-                {item.name}
-              </Text>
+              <Text style={styles.name}>{item.name}</Text>
 
               <Text style={styles.price}>
                 {Number(item.price).toLocaleString("pt-BR", {
@@ -49,13 +80,12 @@ export default function FavoritesScreen() {
                   currency: "BRL"
                 })}
               </Text>
-
             </View>
 
             <TouchableOpacity
               onPress={() => removeFromFavorites(item.id)}
             >
-              <Ionicons name="heart" size={26} color="red" />
+              <Ionicons name="trash" size={22} color="red" />
             </TouchableOpacity>
 
           </View>
@@ -63,53 +93,53 @@ export default function FavoritesScreen() {
         )}
       />
 
+      <TouchableOpacity
+        style={styles.button}
+        onPress={handleAddAll}
+      >
+        <Text style={styles.buttonText}>
+          Adicionar tudo ao carrinho
+        </Text>
+      </TouchableOpacity>
+
     </View>
-
   );
-
 }
 
 const styles = StyleSheet.create({
 
   container: {
     flex: 1,
-    backgroundColor: "#F4F7F4",
-    paddingTop: 60,
-    paddingHorizontal: 20
-  },
-
-  emptyContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    padding: 20,
     backgroundColor: "#F4F7F4"
   },
 
   title: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: "bold",
-    marginBottom: 20
+    marginBottom: 15
   },
 
-  emptyText: {
-    fontSize: 16,
-    color: "#666"
+  empty: {
+    textAlign: "center",
+    marginTop: 20,
+    color: "#777"
   },
 
   card: {
     flexDirection: "row",
     backgroundColor: "#fff",
     padding: 12,
-    borderRadius: 12,
-    marginBottom: 15,
+    borderRadius: 10,
+    marginBottom: 10,
     alignItems: "center"
   },
 
   image: {
-    width: 70,
-    height: 70,
+    width: 60,
+    height: 60,
     borderRadius: 8,
-    marginRight: 12
+    marginRight: 10
   },
 
   info: {
@@ -117,14 +147,26 @@ const styles = StyleSheet.create({
   },
 
   name: {
-    fontSize: 16,
     fontWeight: "bold"
   },
 
   price: {
-    marginTop: 5,
     color: "#2E7D32",
-    fontWeight: "bold"
+    marginTop: 5
+  },
+
+  button: {
+    backgroundColor: "#2E7D32",
+    padding: 15,
+    borderRadius: 10,
+    alignItems: "center",
+    marginTop: 10
+  },
+
+  buttonText: {
+    color: "#fff",
+    fontWeight: "bold",
+    fontSize: 16
   }
 
 });

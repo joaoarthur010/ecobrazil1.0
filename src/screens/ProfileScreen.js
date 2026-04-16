@@ -1,23 +1,74 @@
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import * as ImagePicker from "expo-image-picker";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useEffect, useState } from "react";
 
 export default function ProfileScreen({ navigation }) {
+
+  const [image, setImage] = useState(null);
 
   function handleLogout() {
     navigation.replace("Login");
   }
 
+  useEffect(() => {
+    loadImage();
+  }, []);
+
+  async function loadImage() {
+    const savedImage = await AsyncStorage.getItem("profile_image");
+    if (savedImage) {
+      setImage(savedImage);
+    }
+  }
+
+  async function pickImage() {
+
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permission.granted) {
+      alert("Permissão para acessar a galeria é necessária!");
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      quality: 1,
+      allowsEditing: true,
+      aspect: [1, 1]
+    });
+
+    if (!result.canceled) {
+      const uri = result.assets[0].uri;
+      setImage(uri);
+
+      await AsyncStorage.setItem("profile_image", uri);
+    }
+  }
+
   return (
     <View style={styles.container}>
 
-      {/* HEADER */}
       <View style={styles.header}>
-        <Ionicons name="person-circle" size={100} color="#fff" />
+
+        <TouchableOpacity onPress={pickImage}>
+          {image ? (
+            <Image source={{ uri: image }} style={styles.avatar} />
+          ) : (
+            <Ionicons name="person-circle" size={100} color="#fff" />
+          )}
+        </TouchableOpacity>
+
         <Text style={styles.name}>João Arthur</Text>
         <Text style={styles.email}>admin@ecobrazil.com</Text>
+
+        <Text style={{ color: "#C8E6C9", marginTop: 5 }}>
+          Toque na foto para alterar
+        </Text>
+
       </View>
 
-      {/* MENU */}
       <View style={styles.menu}>
 
         <TouchableOpacity
@@ -63,6 +114,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingTop: 70,
     paddingBottom: 40
+  },
+
+  avatar: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    marginBottom: 10
   },
 
   name: {
